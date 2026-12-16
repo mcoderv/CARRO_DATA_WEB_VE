@@ -202,7 +202,14 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 0.5rem;
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .regla-detalle {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     .codigo {
@@ -372,6 +379,22 @@
     var URL_HEALTH = "https://datosve.maryendigital.com/publico/health.json";
     var HORAS_AVISO = 48;
     var BASE_FICHA = "https://conduceapp.com/listing/";
+    var DESCRIPCIONES_CALIDAD = {
+      R01: "Identidad ausente",
+      R02: "Identidad duplicada",
+      R03: "Año imposible",
+      R04: "Precio ausente o inválido",
+      R05: "Marca o modelo ausente",
+      R06: "Ciudad ausente",
+      R07: "Imagen ausente o mal formada",
+      R08: "Versión ausente",
+      R09: "Versión sucia",
+      R10: "Precio atípico",
+      R11: "Año del slug distinto del campo year",
+      R12: "Vehículo gemelo",
+      R13: "Tipo de vehículo desconocido",
+      R14: "País distinto de Venezuela"
+    };
 
     function esNumero(valor) {
       return typeof valor === "number" && Number.isFinite(valor);
@@ -578,13 +601,21 @@
       calidad.forEach(function (regla) {
         var r = regla || {};
         var item = el("li", "regla");
+        var codigo = String(r.codigo || "—");
+        var descripcion = Object.prototype.hasOwnProperty.call(DESCRIPCIONES_CALIDAD, codigo)
+          ? DESCRIPCIONES_CALIDAD[codigo]
+          : "";
+        var titulo = descripcion ? codigo + " · " + descripcion : codigo;
         var cabecera = el("div", "regla-cabecera");
-        cabecera.appendChild(el("span", "codigo", r.codigo || "—"));
+        cabecera.appendChild(el("span", "codigo", titulo));
+        item.appendChild(cabecera);
+
+        var detalle = el("div", "regla-detalle");
         var nivel = String(r.nivel || "").toLowerCase();
         var insignia = el("span", "insignia " + (nivel === "error" ? "error" : "advertencia"), nivel || "—");
-        cabecera.appendChild(insignia);
-        cabecera.appendChild(el("span", "afectados", formatearEntero(r.vehiculos_afectados) + " vehículos afectados"));
-        item.appendChild(cabecera);
+        detalle.appendChild(insignia);
+        detalle.appendChild(el("span", "afectados", formatearEntero(r.vehiculos_afectados) + " vehículos afectados"));
+        item.appendChild(detalle);
 
         var ejemplos = Array.isArray(r.ejemplos) ? r.ejemplos : [];
         if (ejemplos.length > 0) {
