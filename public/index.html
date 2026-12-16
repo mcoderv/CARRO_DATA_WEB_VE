@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reporte diario del mercado automotriz venezolano: disponibilidad, precios y calidad de fichas.">
+  <title>CARRO_DATA_VE — Mercado automotriz venezolano</title>
+  <style>
+    :root {
+      --fondo: #f5f7fa;
+      --superficie: #ffffff;
+      --texto: #172033;
+      --texto-suave: #52607a;
+      --borde: #dbe2ee;
+      --acento: #0b5fff;
+      --acento-suave: #e8f0ff;
+      --ok: #0f7b3f;
+      --ok-fondo: #e6f6ec;
+      --alerta: #9a5b00;
+      --alerta-fondo: #fff4db;
+      --error: #b42318;
+      --error-fondo: #fdecea;
+      --radio: 12px;
+      --sombra: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 12px rgba(16, 24, 40, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif;
+      line-height: 1.5;
+    }
+
+    .contenedor {
+      width: min(100% - 2rem, 1080px);
+      margin-inline: auto;
+    }
+
+    header.encabezado {
+      background: linear-gradient(135deg, #0b2a6b, #0b5fff);
+      color: #ffffff;
+      padding: 1.5rem 0 1.25rem;
+    }
+
+    header.encabezado h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 4vw, 2rem);
+      letter-spacing: -0.02em;
+    }
+
+    header.encabezado p {
+      margin: 0.35rem 0 0;
+      color: #d7e4ff;
+      font-size: 0.95rem;
+    }
+
+    main { padding: 1.25rem 0 2.5rem; }
+
+    section {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra);
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .oculto { display: none !important; }
+
+    .estado-caja {
+      border-radius: var(--radio);
+      padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--borde);
+      background: var(--superficie);
+    }
+
+    .estado-caja.carga {
+      border-color: #c7d7fb;
+      background: var(--acento-suave);
+      color: #173f9e;
+    }
+
+    .estado-caja.error {
+      border-color: #f5b5ae;
+      background: var(--error-fondo);
+      color: var(--error);
+    }
+
+    .estado-caja.alerta {
+      border-color: #f0d08a;
+      background: var(--alerta-fondo);
+      color: var(--alerta);
+    }
+
+    .estado-caja p { margin: 0; }
+
+    .estado-caja button {
+      margin-top: 0.75rem;
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .meta-linea {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1rem;
+      font-size: 0.88rem;
+      color: var(--texto-suave);
+      margin-bottom: 1rem;
+    }
+
+    .meta-linea strong { color: var(--texto); }
+
+    .rejilla {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .dato {
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      background: #fbfcfe;
+    }
+
+    .dato .etiqueta {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--texto-suave);
+      line-height: 1.25;
+    }
+
+    .dato .valor {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
+    }
+
+    .tarjetas-modelos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .modelo {
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 0.8rem;
+      background: #fbfcfe;
+    }
+
+    .modelo h3 { margin-bottom: 0.55rem; }
+
+    .modelo .rejilla {
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
+
+    .lista-calidad {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .regla {
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 0.7rem 0.8rem;
+      background: #fbfcfe;
+    }
+
+    .regla-cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .codigo {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .insignia {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 0.08rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .insignia.error { background: var(--error-fondo); color: var(--error); }
+    .insignia.advertencia { background: var(--alerta-fondo); color: var(--alerta); }
+    .insignia.ok { background: var(--ok-fondo); color: var(--ok); }
+    .insignia.fallo { background: var(--error-fondo); color: var(--error); }
+
+    .regla .afectados {
+      color: var(--texto-suave);
+      font-size: 0.86rem;
+    }
+
+    .ejemplos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.75rem;
+      margin-top: 0.35rem;
+      font-size: 0.84rem;
+    }
+
+    .ejemplos a {
+      color: var(--acento);
+      overflow-wrap: anywhere;
+    }
+
+    .tabla-envoltura {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: right;
+      padding: 0.45rem 0.5rem;
+      border-bottom: 1px solid var(--borde);
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child { text-align: left; }
+
+    th {
+      color: var(--texto-suave);
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .nota {
+      margin: 0.6rem 0 0;
+      font-size: 0.8rem;
+      color: var(--texto-suave);
+    }
+
+    footer {
+      padding: 0 0 2rem;
+      color: var(--texto-suave);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      section { padding: 1.25rem; }
+      main { padding-top: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="encabezado">
+    <div class="contenedor">
+      <h1>CARRO_DATA_VE</h1>
+      <p>Reporte diario del mercado automotriz venezolano</p>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <div id="estado-carga" class="estado-caja carga" role="status" aria-live="polite">
+      <p>Cargando datos del reporte…</p>
+    </div>
+
+    <div id="estado-error" class="estado-caja error oculto" role="alert">
+      <p id="texto-error"></p>
+      <button type="button" id="btn-reintentar">Reintentar</button>
+    </div>
+
+    <div id="contenido" class="oculto">
+      <div id="aviso-desactualizado" class="estado-caja alerta oculto" role="status">
+        <p id="texto-desactualizado"></p>
+      </div>
+
+      <div id="aviso-invariantes" class="estado-caja alerta oculto" role="status">
+        <p><strong>Aviso de integridad:</strong> una o más invariantes del contrato no cuadran. Las cifras se muestran igual; el detalle queda en la consola del navegador.</p>
+        <ul id="lista-avisos"></ul>
+      </div>
+
+      <div class="meta-linea" id="meta-linea">
+        <span>Reporte: <strong id="meta-fecha">—</strong></span>
+        <span>Comparado con: <strong id="meta-comparacion">—</strong></span>
+        <span>Reglas: <strong id="meta-reglas">—</strong></span>
+        <span>Pipeline: <strong id="meta-pipeline">—</strong></span>
+      </div>
+
+      <section aria-labelledby="titulo-mercado">
+        <h2 id="titulo-mercado">Mercado</h2>
+        <div id="mercado" class="rejilla"></div>
+      </section>
+
+      <section id="seccion-movimiento" aria-labelledby="titulo-movimiento" class="oculto">
+        <h2 id="titulo-movimiento">Movimiento frente al reporte anterior</h2>
+        <div id="movimiento" class="rejilla"></div>
+      </section>
+
+      <section id="seccion-cambios" aria-labelledby="titulo-cambios" class="oculto">
+        <h2 id="titulo-cambios">Cambios de precio</h2>
+        <div id="cambios" class="rejilla"></div>
+      </section>
+
+      <section aria-labelledby="titulo-modelos">
+        <h2 id="titulo-modelos">Modelos vigilados</h2>
+        <div id="modelos" class="tarjetas-modelos"></div>
+      </section>
+
+      <section aria-labelledby="titulo-calidad">
+        <h2 id="titulo-calidad">Calidad de las fichas</h2>
+        <div id="calidad"></div>
+      </section>
+
+      <section aria-labelledby="titulo-historia">
+        <h2 id="titulo-historia">Serie histórica</h2>
+        <div id="historia"></div>
+      </section>
+
+      <section aria-labelledby="titulo-health">
+        <h2 id="titulo-health">Estado del pipeline</h2>
+        <div id="health"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="contenedor">
+    <p>Fuente de los datos: <a href="https://conduceapp.com" target="_blank" rel="noopener noreferrer">ConduceApp</a>. Contrato de datos v1 de CARRO_DATA_VE.</p>
+  </footer>
+
+  <script>
+    "use strict";
+
+    var URL_LATEST = "https://datosve.maryendigital.com/publico/latest.json";
+    var URL_HISTORY = "https://datosve.maryendigital.com/publico/history.json";
+    var URL_HEALTH = "https://datosve.maryendigital.com/publico/health.json";
+    var HORAS_AVISO = 48;
+    var BASE_FICHA = "https://conduceapp.com/listing/";
+
+    function esNumero(valor) {
+      return typeof valor === "number" && Number.isFinite(valor);
+    }
+
+    function formatearNumero(valor, decimales) {
+      if (!esNumero(valor)) return "—";
+      try {
+        return new Intl.NumberFormat("es-VE", {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: decimales
+        }).format(valor);
+      } catch (error) {
+        return String(valor);
+      }
+    }
+
+    function formatearEntero(valor) {
+      return formatearNumero(valor, 0);
+    }
+
+    function formatearDinero(valor) {
+      if (!esNumero(valor)) return "—";
+      return "$" + formatearNumero(valor, 2);
+    }
+
+    function textoMediana(valor) {
+      if (valor === null || valor === undefined) return "—";
+      if (!esNumero(valor)) return "—";
+      return formatearDinero(valor);
+    }
+
+    function parseFechaVet(fecha) {
+      if (typeof fecha !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+        return null;
+      }
+      var instante = new Date(fecha + "T00:00:00-04:00");
+      if (isNaN(instante.getTime())) return null;
+      return instante;
+    }
+
+    function esDesactualizado(fechaReporte, ahora) {
+      var instante = parseFechaVet(fechaReporte);
+      if (!instante) return false;
+      var momento = ahora instanceof Date ? ahora : new Date();
+      var diferencia = momento.getTime() - instante.getTime();
+      return diferencia > HORAS_AVISO * 60 * 60 * 1000;
+    }
+
+    function construirUrlFicha(slug) {
+      return BASE_FICHA + encodeURIComponent(String(slug));
+    }
+
+    function revisarInvariantes(latest) {
+      var avisos = [];
+      if (!latest || typeof latest !== "object") return avisos;
+      var mercado = latest.mercado || {};
+      if (esNumero(mercado.total_vehiculos) &&
+          esNumero(mercado.sin_errores) &&
+          esNumero(mercado.con_errores) &&
+          mercado.total_vehiculos !== mercado.sin_errores + mercado.con_errores) {
+        avisos.push("total_vehiculos no es igual a sin_errores + con_errores");
+      }
+      if (esNumero(mercado.con_advertencias) &&
+          esNumero(mercado.sin_errores) &&
+          mercado.con_advertencias > mercado.sin_errores) {
+        avisos.push("con_advertencias es mayor que sin_errores");
+      }
+      var movimiento = latest.movimiento;
+      if (movimiento && typeof movimiento === "object") {
+        if (esNumero(movimiento.desaparecidos) &&
+            esNumero(movimiento.desaparecidos_vendidos) &&
+            esNumero(movimiento.desaparecidos_retirados) &&
+            movimiento.desaparecidos !==
+              movimiento.desaparecidos_vendidos + movimiento.desaparecidos_retirados) {
+          avisos.push("desaparecidos no es igual a vendidos + retirados");
+        }
+      }
+      var meta = latest.meta || {};
+      if (movimiento === null && meta.fecha_comparacion !== null &&
+          meta.fecha_comparacion !== undefined) {
+        avisos.push("movimiento es null pero fecha_comparacion no lo es");
+      }
+      if (movimiento && typeof movimiento === "object" &&
+          meta.fecha_comparacion === null) {
+        avisos.push("fecha_comparacion es null pero movimiento tiene datos");
+      }
+      var cambios = latest.cambios_precio;
+      if (cambios && typeof cambios === "object") {
+        if (esNumero(cambios.total) &&
+            esNumero(cambios.bajadas) &&
+            esNumero(cambios.subidas) &&
+            cambios.total !== cambios.bajadas + cambios.subidas) {
+          avisos.push("cambios_precio.total no es igual a bajadas + subidas");
+        }
+      }
+      if (mercado.mediana_pedido_usd !== null &&
+          mercado.mediana_pedido_usd !== undefined &&
+          !(esNumero(mercado.base_mediana) && mercado.base_mediana > 0)) {
+        avisos.push("hay mediana de pedido pero base_mediana no es mayor que 0");
+      }
+      return avisos;
+    }
+
+    function el(tag, clase, texto) {
+      var nodo = document.createElement(tag);
+      if (clase) nodo.className = clase;
+      if (texto !== undefined && texto !== null) nodo.textContent = String(texto);
+      return nodo;
+    }
+
+    function limpiar(nodo) {
+      while (nodo.firstChild) nodo.removeChild(nodo.firstChild);
+    }
+
+    function mostrar(nodo, visible) {
+      if (visible) nodo.classList.remove("oculto");
+      else nodo.classList.add("oculto");
+    }
+
+    function crearDato(etiqueta, valor) {
+      var caja = el("div", "dato");
+      caja.appendChild(el("span", "etiqueta", etiqueta));
+      caja.appendChild(el("span", "valor", valor));
+      return caja;
+    }
+
+    function renderMercado(mercado) {
+      var contenedor = document.getElementById("mercado");
+      limpiar(contenedor);
+      var m = mercado || {};
+      contenedor.appendChild(crearDato("Vehículos activos", formatearEntero(m.total_vehiculos)));
+      contenedor.appendChild(crearDato("Sin errores", formatearEntero(m.sin_errores)));
+      contenedor.appendChild(crearDato("Con errores", formatearEntero(m.con_errores)));
+      contenedor.appendChild(crearDato("Con advertencias", formatearEntero(m.con_advertencias)));
+      contenedor.appendChild(crearDato("Mediana pedido", textoMediana(m.mediana_pedido_usd)));
+      contenedor.appendChild(crearDato("Mediana cierre", textoMediana(m.mediana_cierre_usd)));
+      contenedor.appendChild(crearDato("Ventas reales", formatearEntero(m.ventas_reales_total)));
+      contenedor.appendChild(crearDato("Base mediana", formatearEntero(m.base_mediana)));
+    }
+
+    function renderMovimiento(movimiento) {
+      var seccion = document.getElementById("seccion-movimiento");
+      var contenedor = document.getElementById("movimiento");
+      limpiar(contenedor);
+      if (movimiento === null || movimiento === undefined) {
+        mostrar(seccion, false);
+        return;
+      }
+      mostrar(seccion, true);
+      contenedor.appendChild(crearDato("Nuevos", formatearEntero(movimiento.nuevos)));
+      contenedor.appendChild(crearDato("Desaparecidos", formatearEntero(movimiento.desaparecidos)));
+      contenedor.appendChild(crearDato("Desaparecidos vendidos", formatearEntero(movimiento.desaparecidos_vendidos)));
+      contenedor.appendChild(crearDato("Desaparecidos retirados", formatearEntero(movimiento.desaparecidos_retirados)));
+    }
+
+    function renderCambios(cambios) {
+      var seccion = document.getElementById("seccion-cambios");
+      var contenedor = document.getElementById("cambios");
+      limpiar(contenedor);
+      if (!cambios || typeof cambios !== "object") {
+        mostrar(seccion, false);
+        return;
+      }
+      mostrar(seccion, true);
+      contenedor.appendChild(crearDato("Total", formatearEntero(cambios.total)));
+      contenedor.appendChild(crearDato("Bajadas", formatearEntero(cambios.bajadas)));
+      contenedor.appendChild(crearDato("Subidas", formatearEntero(cambios.subidas)));
+    }
+
+    function renderModelos(modelos, hayMovimiento) {
+      var contenedor = document.getElementById("modelos");
+      limpiar(contenedor);
+      if (!Array.isArray(modelos) || modelos.length === 0) {
+        contenedor.appendChild(el("p", "nota", "No hay modelos vigilados en este reporte."));
+        return;
+      }
+      modelos.forEach(function (modelo) {
+        var m = modelo || {};
+        var tarjeta = el("article", "modelo");
+        tarjeta.appendChild(el("h3", null, (m.marca || "") + " " + (m.modelo || "")));
+        var rejilla = el("div", "rejilla");
+        rejilla.appendChild(crearDato("Activos", formatearEntero(m.activos)));
+        if (hayMovimiento) {
+          rejilla.appendChild(crearDato("Nuevos", formatearEntero(m.nuevos)));
+          rejilla.appendChild(crearDato("Desaparecidos", formatearEntero(m.desaparecidos)));
+          rejilla.appendChild(crearDato("Vendidos", formatearEntero(m.desaparecidos_vendidos)));
+          rejilla.appendChild(crearDato("Retirados", formatearEntero(m.desaparecidos_retirados)));
+        }
+        rejilla.appendChild(crearDato("Mediana pedido", textoMediana(m.mediana_pedido_usd)));
+        tarjeta.appendChild(rejilla);
+        contenedor.appendChild(tarjeta);
+      });
+    }
+
+    function renderCalidad(calidad) {
+      var contenedor = document.getElementById("calidad");
+      limpiar(contenedor);
+      if (!Array.isArray(calidad) || calidad.length === 0) {
+        contenedor.appendChild(el("p", "nota", "Ninguna regla de calidad se activó en este reporte."));
+        return;
+      }
+      var lista = el("ul", "lista-calidad");
+      calidad.forEach(function (regla) {
+        var r = regla || {};
+        var item = el("li", "regla");
+        var cabecera = el("div", "regla-cabecera");
+        cabecera.appendChild(el("span", "codigo", r.codigo || "—"));
+        var nivel = String(r.nivel || "").toLowerCase();
+        var insignia = el("span", "insignia " + (nivel === "error" ? "error" : "advertencia"), nivel || "—");
+        cabecera.appendChild(insignia);
+        cabecera.appendChild(el("span", "afectados", formatearEntero(r.vehiculos_afectados) + " vehículos afectados"));
+        item.appendChild(cabecera);
+
+        var ejemplos = Array.isArray(r.ejemplos) ? r.ejemplos : [];
+        if (ejemplos.length > 0) {
+          var fila = el("div", "ejemplos");
+          ejemplos.forEach(function (slug) {
+            if (slug === null || slug === undefined) return;
+            var enlace = el("a", null, String(slug));
+            enlace.href = construirUrlFicha(slug);
+            enlace.target = "_blank";
+            enlace.rel = "noopener noreferrer";
+            fila.appendChild(enlace);
+          });
+          item.appendChild(fila);
+        }
+        lista.appendChild(item);
+      });
+      contenedor.appendChild(lista);
+    }
+
+    function renderHistoria(history) {
+      var contenedor = document.getElementById("historia");
+      limpiar(contenedor);
+      if (!history || !Array.isArray(history.serie) || history.serie.length === 0) {
+        contenedor.appendChild(el("p", "nota", "Todavía no hay días exitosos en la serie."));
+        return;
+      }
+      var envoltura = el("div", "tabla-envoltura");
+      var tabla = el("table");
+      var thead = el("thead");
+      var filaCabecera = el("tr");
+      ["Fecha", "Vehículos", "Nuevos", "Desaparecidos", "Bajadas", "Subidas"].forEach(function (titulo) {
+        filaCabecera.appendChild(el("th", null, titulo));
+      });
+      thead.appendChild(filaCabecera);
+      tabla.appendChild(thead);
+      var tbody = el("tbody");
+      history.serie.forEach(function (dia) {
+        var d = dia || {};
+        var fila = el("tr");
+        fila.appendChild(el("td", null, d.fecha || "—"));
+        fila.appendChild(el("td", null, formatearEntero(d.total_vehiculos)));
+        fila.appendChild(el("td", null, formatearEntero(d.nuevos)));
+        fila.appendChild(el("td", null, formatearEntero(d.desaparecidos)));
+        fila.appendChild(el("td", null, formatearEntero(d.cambios_bajadas)));
+        fila.appendChild(el("td", null, formatearEntero(d.cambios_subidas)));
+        tbody.appendChild(fila);
+      });
+      tabla.appendChild(tbody);
+      envoltura.appendChild(tabla);
+      contenedor.appendChild(envoltura);
+      contenedor.appendChild(el("p", "nota", "Serie de " + history.serie.length + " día(s) exitoso(s). Los días fallidos no aparecen."));
+    }
+
+    function renderHealth(health) {
+      var contenedor = document.getElementById("health");
+      limpiar(contenedor);
+      var h = health || {};
+      var estado = String(h.estado || "desconocido").toLowerCase();
+      var fila = el("div", "regla-cabecera");
+      fila.appendChild(el("span", "codigo", "Estado:"));
+      fila.appendChild(el("span", "insignia " + (estado === "ok" ? "ok" : "fallo"), estado));
+      contenedor.appendChild(fila);
+
+      var rejilla = el("div", "rejilla");
+      rejilla.appendChild(crearDato("Último reporte", h.fecha_ultimo_reporte || "—"));
+      rejilla.appendChild(crearDato("Último éxito (UTC)", h.ultimo_exito_utc || "—"));
+      rejilla.appendChild(crearDato("Último intento (UTC)", h.ultimo_intento_utc || "—"));
+      rejilla.appendChild(crearDato("Versión pipeline", h.version_pipeline || "—"));
+      contenedor.appendChild(rejilla);
+      if (h.mensaje_error) {
+        contenedor.appendChild(el("p", "nota", "Mensaje de error: " + h.mensaje_error));
+      }
+    }
+
+    function renderAvisosDesactualizado(latest, ahora) {
+      var caja = document.getElementById("aviso-desactualizado");
+      var texto = document.getElementById("texto-desactualizado");
+      var meta = (latest && latest.meta) || {};
+      var fecha = meta.fecha_reporte;
+      if (parseFechaVet(fecha) === null) {
+        texto.textContent = "La fecha del reporte no es válida; no se puede comprobar su antigüedad.";
+        mostrar(caja, true);
+        console.warn("[CARRO_DATA_VE] fecha_reporte inválida:", fecha);
+        return;
+      }
+      if (esDesactualizado(fecha, ahora)) {
+        texto.textContent = "Datos desactualizados: el reporte es del " + fecha +
+          " y tiene más de " + HORAS_AVISO + " horas respecto a este momento.";
+        mostrar(caja, true);
+      } else {
+        mostrar(caja, false);
+      }
+    }
+
+    function renderAvisosIntegridad(latest) {
+      var caja = document.getElementById("aviso-invariantes");
+      var lista = document.getElementById("lista-avisos");
+      limpiar(lista);
+      var avisos = revisarInvariantes(latest);
+      avisos.forEach(function (aviso) {
+        console.warn("[CARRO_DATA_VE] invariante:", aviso);
+        lista.appendChild(el("li", null, aviso));
+      });
+      mostrar(caja, avisos.length > 0);
+    }
+
+    function renderLatest(latest, ahora) {
+      var meta = latest.meta || {};
+      document.getElementById("meta-fecha").textContent = meta.fecha_reporte || "—";
+      document.getElementById("meta-comparacion").textContent = meta.fecha_comparacion || "—";
+      document.getElementById("meta-reglas").textContent = meta.version_reglas || "—";
+      document.getElementById("meta-pipeline").textContent = meta.version_pipeline || "—";
+      renderAvisosDesactualizado(latest, ahora);
+      renderAvisosIntegridad(latest);
+      renderMercado(latest.mercado);
+      var hayMovimiento = latest.movimiento !== null && latest.movimiento !== undefined;
+      renderMovimiento(latest.movimiento);
+      renderCambios(latest.cambios_precio);
+      renderModelos(latest.modelos, hayMovimiento);
+      renderCalidad(latest.calidad);
+    }
+
+    function cargarJson(url) {
+      return fetch(url, { cache: "no-store" }).then(function (respuesta) {
+        if (!respuesta.ok) {
+          throw new Error("HTTP " + respuesta.status + " al leer " + url);
+        }
+        return respuesta.json();
+      });
+    }
+
+    function mostrarError(mensaje) {
+      document.getElementById("texto-error").textContent = mensaje;
+      mostrar(document.getElementById("estado-error"), true);
+      mostrar(document.getElementById("contenido"), false);
+    }
+
+    function iniciar() {
+      var boton = document.getElementById("btn-reintentar");
+      if (boton) boton.addEventListener("click", iniciar);
+
+      mostrar(document.getElementById("estado-carga"), true);
+      mostrar(document.getElementById("estado-error"), false);
+      mostrar(document.getElementById("contenido"), false);
+
+      var ahora = new Date();
+      Promise.all([
+        cargarJson(URL_LATEST).then(function (v) { return { ok: true, valor: v }; },
+          function (e) { return { ok: false, error: e }; }),
+        cargarJson(URL_HISTORY).then(function (v) { return { ok: true, valor: v }; },
+          function (e) { return { ok: false, error: e }; }),
+        cargarJson(URL_HEALTH).then(function (v) { return { ok: true, valor: v }; },
+          function (e) { return { ok: false, error: e }; })
+      ]).then(function (resultados) {
+        mostrar(document.getElementById("estado-carga"), false);
+        var latest = resultados[0];
+        if (!latest.ok) {
+          console.warn("[CARRO_DATA_VE] error cargando latest.json:", latest.error);
+          mostrarError("No se pudieron cargar los datos del reporte. Puede ser un problema de conexión o de CORS (el bucket de datos todavía no autoriza este dominio). Intenta de nuevo en unos minutos.");
+          return;
+        }
+        renderLatest(latest.valor, ahora);
+        if (resultados[1].ok) {
+          renderHistoria(resultados[1].valor);
+        } else {
+          console.warn("[CARRO_DATA_VE] error cargando history.json:", resultados[1].error);
+          var contHist = document.getElementById("historia");
+          limpiar(contHist);
+          contHist.appendChild(el("p", "nota", "No se pudo cargar el histórico. El reporte del día sí está disponible."));
+        }
+        if (resultados[2].ok) {
+          renderHealth(resultados[2].valor);
+        } else {
+          console.warn("[CARRO_DATA_VE] error cargando health.json:", resultados[2].error);
+          var contHealth = document.getElementById("health");
+          limpiar(contHealth);
+          contHealth.appendChild(el("p", "nota", "No se pudo cargar el estado del pipeline."));
+        }
+        mostrar(document.getElementById("contenido"), true);
+      }).catch(function (error) {
+        mostrar(document.getElementById("estado-carga"), false);
+        console.warn("[CARRO_DATA_VE] error inesperado:", error);
+        mostrarError("No se pudieron cargar los datos del reporte por un error inesperado. Intenta de nuevo en unos minutos.");
+      });
+    }
+
+    globalThis.__carroWebPruebas = {
+      esDesactualizado: esDesactualizado,
+      parseFechaVet: parseFechaVet,
+      textoMediana: textoMediana,
+      formatearDinero: formatearDinero,
+      formatearEntero: formatearEntero,
+      construirUrlFicha: construirUrlFicha,
+      revisarInvariantes: revisarInvariantes
+    };
+
+    if (typeof document !== "undefined" && document.getElementById) {
+      document.addEventListener("DOMContentLoaded", iniciar);
+    }
+  </script>
+</body>
+</html>
