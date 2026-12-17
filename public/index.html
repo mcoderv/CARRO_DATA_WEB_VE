@@ -382,18 +382,18 @@
     var DESCRIPCIONES_CALIDAD = {
       R01: "Identidad ausente",
       R02: "Identidad duplicada",
-      R03: "Año imposible",
-      R04: "Precio ausente o inválido",
+      R03: "Año con error en título",
+      R04: "Precio a consultar o no publicado",
       R05: "Marca o modelo ausente",
       R06: "Ciudad ausente",
       R07: "Imagen ausente o mal formada",
-      R08: "Versión ausente",
-      R09: "Versión sucia",
-      R10: "Precio atípico",
-      R11: "Año del slug distinto del campo year",
-      R12: "Vehículo gemelo",
+      R08: "Versión ausente en título",
+      R09: "Título inexacto",
+      R10: "Precio fuera de rango observado",
+      R11: "Año en URL distinto al año del anuncio",
+      R12: "Coincidencias de vehículos en año, modelo, precio y ciudad",
       R13: "Tipo de vehículo desconocido",
-      R14: "País distinto de Venezuela"
+      R14: "Anuncio sin país definido"
     };
 
     function esNumero(valor) {
@@ -532,7 +532,7 @@
       contenedor.appendChild(crearDato("Con advertencias", formatearEntero(m.con_advertencias)));
       contenedor.appendChild(crearDato("Mediana pedido", textoMediana(m.mediana_pedido_usd)));
       contenedor.appendChild(crearDato("Mediana cierre", textoMediana(m.mediana_cierre_usd)));
-      contenedor.appendChild(crearDato("Ventas reales", formatearEntero(m.ventas_reales_total)));
+      contenedor.appendChild(crearDato("Ventas cerradas en Conduce", formatearEntero(m.ventas_reales_total)));
       contenedor.appendChild(crearDato("Base mediana", formatearEntero(m.base_mediana)));
     }
 
