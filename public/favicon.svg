@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="CARRO_DATA_VE">
-  <rect width="32" height="32" rx="7" fill="#0b5fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="REPORTE DIARIO DEL MERCADO AUTOMOTRIZ VENEZOLANO (versión beta)">
+  <title>REPORTE DIARIO DEL MERCADO AUTOMOTRIZ VENEZOLANO (versión beta)</title>
+  <rect width="32" height="32" rx="7" fill="#9440dd"/>
   <path d="M21.5 10.6a8.2 8.2 0 1 0 0 10.8" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-  <rect x="11" y="23.6" width="10" height="2.5" rx="1.25" fill="#ff6b00"/>
+  <rect x="11" y="23.6" width="10" height="2.5" rx="1.25" fill="#f2e8fc"/>
 </svg>

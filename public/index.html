@@ -3,33 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CARRO_DATA_VE — Mercado automotriz venezolano</title>
+  <title>REPORTE DIARIO DEL MERCADO AUTOMOTRIZ VENEZOLANO (versión beta)</title>
   <meta name="description" content="Reporte diario del mercado automotriz venezolano: vehículos en venta, precios y ventas cerradas en Conduce.">
-  <meta name="theme-color" content="#0b5fff">
+  <meta name="theme-color" content="#9440dd">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="CARRO_DATA_VE">
+  <meta property="og:site_name" content="REPORTE DIARIO DEL MERCADO AUTOMOTRIZ VENEZOLANO (versión beta)">
   <meta property="og:locale" content="es_VE">
-  <meta property="og:title" content="CARRO_DATA_VE — Mercado automotriz venezolano">
+  <meta property="og:title" content="REPORTE DIARIO DEL MERCADO AUTOMOTRIZ VENEZOLANO (versión beta)">
   <meta property="og:description" content="Reporte diario del mercado automotriz venezolano: vehículos en venta, precios y ventas cerradas en Conduce.">
   <meta property="og:url" content="https://datos.maryendigital.com/">
   <meta property="og:image" content="https://datos.maryendigital.com/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="CARRO_DATA_VE, reporte diario del mercado automotriz venezolano">
+  <meta property="og:image:alt" content="REPORTE DIARIO DEL MERCADO AUTOMOTRIZ VENEZOLANO (versión beta)">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="CARRO_DATA_VE — Mercado automotriz venezolano">
+  <meta name="twitter:title" content="REPORTE DIARIO DEL MERCADO AUTOMOTRIZ VENEZOLANO (versión beta)">
   <meta name="twitter:description" content="Reporte diario del mercado automotriz venezolano: vehículos en venta, precios y ventas cerradas en Conduce.">
   <meta name="twitter:image" content="https://datos.maryendigital.com/og.png">
   <style>
     :root {
-      --fondo: #f5f7fa;
+      --fondo: #f7f5fa;
       --superficie: #ffffff;
-      --texto: #172033;
-      --texto-suave: #52607a;
-      --borde: #dbe2ee;
-      --acento: #0b5fff;
-      --acento-suave: #e8f0ff;
+      --texto: #241a33;
+      --texto-suave: #655a78;
+      --borde: #e3d9f0;
+      --acento: #9440dd;
+      --acento-hover: #7a2fc2;
+      --acento-suave: #f2e8fc;
+      --borde-acento: #d9c2f2;
       --ok: #0f7b3f;
       --ok-fondo: #e6f6ec;
       --alerta: #9a5b00;
@@ -49,7 +51,7 @@
       line-height: 1.5;
     }
     a { color: var(--acento); }
-    a:hover { text-decoration-thickness: 2px; }
+    a:hover { color: var(--acento-hover); text-decoration-thickness: 2px; }
     :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
     button, summary { font: inherit; }
     .contenedor { width: min(100% - 2rem, 1080px); margin-inline: auto; }
@@ -59,15 +61,21 @@
     }
     .saltar:focus { left: 0; }
 
-    header.encabezado { background: linear-gradient(135deg, #0b2a6b, #0b5fff); color: #fff; padding: 1.5rem 0 1.25rem; }
-    header.encabezado .contenedor { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem 1rem; }
-    header.encabezado h1 { margin: 0; font-size: clamp(1.35rem, 4vw, 2rem); letter-spacing: -.02em; line-height: 1.15; }
-    header.encabezado p { margin: .35rem 0 0; color: #ffffff; font-size: .95rem; }
+    header.encabezado {
+      background: var(--superficie); color: var(--texto);
+      border-bottom: 1px solid var(--borde); padding: 1rem 0;
+    }
+    header.encabezado .contenedor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; }
+    header.encabezado .identidad { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+    header.encabezado .logo { display: block; height: 48px; width: auto; flex: 0 0 auto; }
+    header.encabezado h1 { margin: 0; font-size: clamp(1rem, 2.2vw, 1.35rem); letter-spacing: -.01em; line-height: 1.2; color: var(--acento); }
+    header.encabezado .subtitulo { margin: .2rem 0 0; color: var(--texto-suave); font-size: .92rem; }
     header.encabezado .volver {
-      color: #fff; font-weight: 600; font-size: .88rem; text-decoration: underline;
+      color: var(--acento); font-weight: 600; font-size: .88rem; text-decoration: underline;
       padding: .35rem 0; white-space: nowrap;
     }
-    header.encabezado :focus-visible { outline-color: #fff; }
+    header.encabezado .volver:hover { color: var(--acento-hover); }
+    header.encabezado :focus-visible { outline-color: var(--acento); }
 
     main { padding: 1.25rem 0 2rem; }
     section.bloque {
@@ -84,7 +92,7 @@
     .estado-caja p { margin: 0; }
     .estado-caja.alerta { border-color: #f0d08a; background: var(--alerta-fondo); color: var(--alerta); }
     .estado-caja.error { border-color: #f5b5ae; background: var(--error-fondo); color: var(--error); }
-    .estado-caja.carga { border-color: #c7d7fb; background: var(--acento-suave); color: #173f9e; }
+    .estado-caja.carga { border-color: var(--borde-acento); background: var(--acento-suave); color: var(--acento-hover); }
     .estado-caja button {
       margin-top: .65rem; border: 1px solid currentColor; background: transparent; color: inherit;
       border-radius: 8px; padding: .45rem .85rem; font-weight: 600; cursor: pointer; min-height: 40px;
@@ -97,10 +105,10 @@
     .frescura strong, .comparacion strong { color: var(--texto); }
     .rejilla-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
     .cifra {
-      border: 1px solid var(--borde); border-radius: 10px; padding: .7rem .8rem; background: #fbfcfe;
+      border: 1px solid var(--borde); border-radius: 10px; padding: .7rem .8rem; background: var(--fondo);
       display: flex; flex-direction: column; gap: .15rem; min-width: 0;
     }
-    .cifra--heroe { grid-column: 1 / -1; background: #f4f8ff; border-color: #c7d7fb; }
+    .cifra--heroe { grid-column: 1 / -1; background: var(--acento-suave); border-color: var(--borde-acento); }
     .cifra .etiqueta { font-size: .75rem; font-weight: 600; color: var(--texto-suave); line-height: 1.25; }
     .cifra .valor { font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; font-variant-numeric: tabular-nums; }
     .cifra--heroe .valor { font-size: 1.75rem; }
@@ -113,7 +121,7 @@
     .contador { font-size: .8rem; color: var(--texto-suave); }
     .tarjetas-modelos { display: grid; grid-template-columns: 1fr; gap: .65rem; }
     .modelo {
-      border: 1px solid var(--borde); border-radius: 10px; padding: .75rem .8rem; background: #fbfcfe; min-width: 0;
+      border: 1px solid var(--borde); border-radius: 10px; padding: .75rem .8rem; background: var(--fondo); min-width: 0;
     }
     .modelo[hidden] { display: none; }
     .modelo h3 { margin-bottom: .2rem; overflow-wrap: anywhere; }
@@ -127,12 +135,12 @@
       margin-top: .75rem; width: 100%; border: 1px solid var(--acento); background: var(--acento); color: #fff;
       border-radius: 8px; padding: .6rem .9rem; font-weight: 700; cursor: pointer; min-height: 44px;
     }
-    .boton:hover { background: #0a4fd6; }
+    .boton:hover { background: var(--acento-hover); }
     .boton.secundario { background: transparent; color: var(--acento); }
     .boton.secundario:hover { background: var(--acento-suave); }
 
     .lista-calidad { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
-    .regla { border: 1px solid var(--borde); border-radius: 10px; padding: .65rem .75rem; background: #fbfcfe; }
+    .regla { border: 1px solid var(--borde); border-radius: 10px; padding: .65rem .75rem; background: var(--fondo); }
     .regla-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .55rem; }
     .codigo { font-weight: 700; font-size: .92rem; overflow-wrap: anywhere; }
     .insignia {
@@ -149,7 +157,7 @@
     .enlace-metodo { display: inline-block; margin-top: .7rem; font-weight: 700; font-size: .88rem; }
 
     .mini-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-    .mini { border: 1px solid var(--borde); border-radius: 10px; padding: .55rem .7rem; background: #fbfcfe; }
+    .mini { border: 1px solid var(--borde); border-radius: 10px; padding: .55rem .7rem; background: var(--fondo); }
     .mini .etiqueta { display: block; font-size: .75rem; color: var(--texto-suave); }
     .mini .valor { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
@@ -158,7 +166,7 @@
       cursor: pointer; padding: .9rem 1rem; font-weight: 700; list-style-position: inside; min-height: 44px;
       display: flex; align-items: center; gap: .4rem;
     }
-    details.bloque > summary:hover { background: #f8faff; }
+    details.bloque > summary:hover { background: var(--fondo); }
     details.bloque > .detalle { padding: 0 1rem 1rem; border-top: 1px solid var(--borde); padding-top: .8rem; }
 
     .tabla-envoltura { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--borde); border-radius: 10px; }
@@ -166,7 +174,7 @@
     caption { text-align: left; padding: .6rem .7rem; font-size: .8rem; color: var(--texto-suave); }
     th, td { text-align: right; padding: .5rem .6rem; border-bottom: 1px solid var(--borde); white-space: nowrap; }
     th:first-child, td:first-child { text-align: left; }
-    th { color: var(--texto-suave); font-weight: 600; font-size: .76rem; background: #fbfcfe; }
+    th { color: var(--texto-suave); font-weight: 600; font-size: .76rem; background: var(--fondo); }
     tbody tr:last-child td { border-bottom: 0; }
     td.texto, th.texto { text-align: left; white-space: normal; min-width: 210px; }
     tr.inactiva td { color: var(--texto-suave); }
@@ -189,6 +197,7 @@
       .rejilla-cifras { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .cifra--heroe { grid-column: auto; }
       .mini-rejilla { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      header.encabezado .logo { height: 64px; }
     }
     @media (min-width: 1024px) {
       .rejilla-cifras { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -206,9 +215,9 @@
 
 <header class="encabezado">
   <div class="contenedor">
-    <div>
-      <h1>CARRO_DATA_VE</h1>
-      <p>Reporte diario del mercado automotriz venezolano</p>
+    <div class="identidad">
+      <img class="logo" src="/logo.png" alt="Logo del reporte diario del mercado automotriz venezolano" width="1389" height="943">
+      <h1>REPORTE DIARIO DEL MERCADO AUTOMOTRIZ VENEZOLANO (versión beta)</h1>
     </div>
   </div>
 </header>
