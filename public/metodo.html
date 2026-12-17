@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Método y estado técnico — CARRO_DATA_VE</title>
+  <meta name="description" content="Cómo se construyen los números de CARRO_DATA_VE: reglas, contrato de datos, metodología y estado del pipeline.">
+  <meta name="theme-color" content="#0b5fff">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CARRO_DATA_VE">
+  <meta property="og:locale" content="es_VE">
+  <meta property="og:title" content="Método y estado técnico — CARRO_DATA_VE">
+  <meta property="og:description" content="Cómo se construyen los números de CARRO_DATA_VE: reglas, contrato de datos, metodología y estado del pipeline.">
+  <meta property="og:url" content="https://datos.maryendigital.com/metodo.html">
+  <meta property="og:image" content="https://datos.maryendigital.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CARRO_DATA_VE, reporte diario del mercado automotriz venezolano">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Método y estado técnico — CARRO_DATA_VE">
+  <meta name="twitter:description" content="Cómo se construyen los números de CARRO_DATA_VE: reglas, contrato de datos, metodología y estado del pipeline.">
+  <meta name="twitter:image" content="https://datos.maryendigital.com/og.png">
+  <style>
+    :root {
+      --fondo: #f5f7fa;
+      --superficie: #ffffff;
+      --texto: #172033;
+      --texto-suave: #52607a;
+      --borde: #dbe2ee;
+      --acento: #0b5fff;
+      --acento-suave: #e8f0ff;
+      --ok: #0f7b3f;
+      --ok-fondo: #e6f6ec;
+      --alerta: #9a5b00;
+      --alerta-fondo: #fff4db;
+      --error: #b42318;
+      --error-fondo: #fdecea;
+      --radio: 12px;
+      --sombra: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 12px rgba(16, 24, 40, .05);
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif;
+      line-height: 1.5;
+    }
+    a { color: var(--acento); }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
+    button, summary { font: inherit; }
+    .contenedor { width: min(100% - 2rem, 1080px); margin-inline: auto; }
+    .saltar {
+      position: absolute; left: -9999px; top: 0; background: #fff; color: var(--acento);
+      padding: .6rem 1rem; z-index: 10; border-radius: 0 0 8px 0; font-weight: 700;
+    }
+    .saltar:focus { left: 0; }
+
+    header.encabezado { background: linear-gradient(135deg, #0b2a6b, #0b5fff); color: #fff; padding: 1.5rem 0 1.25rem; }
+    header.encabezado .contenedor { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem 1rem; }
+    header.encabezado h1 { margin: 0; font-size: clamp(1.35rem, 4vw, 2rem); letter-spacing: -.02em; line-height: 1.15; }
+    header.encabezado p { margin: .35rem 0 0; color: #ffffff; font-size: .95rem; }
+    header.encabezado .volver {
+      color: #fff; font-weight: 600; font-size: .88rem; text-decoration: underline;
+      padding: .35rem 0; white-space: nowrap;
+    }
+    header.encabezado :focus-visible { outline-color: #fff; }
+
+    main { padding: 1.25rem 0 2rem; }
+    section.bloque {
+      background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+      box-shadow: var(--sombra); padding: 1rem; margin-bottom: 1rem;
+    }
+    h2 { margin: 0 0 .6rem; font-size: 1.05rem; letter-spacing: -.01em; line-height: 1.25; }
+    h3 { margin: 0 0 .5rem; font-size: .95rem; line-height: 1.25; }
+    .nota { margin: .6rem 0 0; font-size: .8rem; color: var(--texto-suave); }
+    .oculto { display: none !important; }
+    .num { font-variant-numeric: tabular-nums; }
+    .lead { font-size: .95rem; color: var(--texto-suave); margin: 0 0 .9rem; max-width: 68ch; }
+    .prosa p { max-width: 68ch; margin: 0 0 .55rem; font-size: .92rem; }
+    .prosa p:last-child { margin-bottom: 0; }
+
+    .estado-caja { border-radius: var(--radio); padding: .85rem 1rem; margin-bottom: 1rem; border: 1px solid var(--borde); background: var(--superficie); }
+    .estado-caja p { margin: 0; }
+    .estado-caja.alerta { border-color: #f0d08a; background: var(--alerta-fondo); color: var(--alerta); }
+    .estado-caja.error { border-color: #f5b5ae; background: var(--error-fondo); color: var(--error); }
+    .estado-caja.carga { border-color: #c7d7fb; background: var(--acento-suave); color: #173f9e; }
+    .estado-caja button {
+      margin-top: .65rem; border: 1px solid currentColor; background: transparent; color: inherit;
+      border-radius: 8px; padding: .45rem .85rem; font-weight: 600; cursor: pointer; min-height: 40px;
+    }
+
+    nav.indice { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra); padding: .85rem 1rem; margin-bottom: 1rem; }
+    nav.indice h2 { font-size: .92rem; margin-bottom: .35rem; }
+    nav.indice ol { margin: 0; padding-left: 1.2rem; font-size: .88rem; display: grid; gap: .15rem; }
+
+    .rejilla-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+    .dato { border: 1px solid var(--borde); border-radius: 10px; padding: .55rem .7rem; background: #fbfcfe; min-width: 0; }
+    .dato .etiqueta { display: block; font-size: .74rem; color: var(--texto-suave); line-height: 1.25; }
+    .dato .valor { display: block; margin-top: .15rem; font-size: .9rem; font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .dato .valor.texto { font-weight: 500; }
+
+    .estado-linea { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .65rem; }
+    .estado-linea .etiqueta { font-size: .82rem; color: var(--texto-suave); }
+    .insignia {
+      display: inline-block; border-radius: 999px; padding: .08rem .5rem; font-size: .7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .02em; line-height: 1.5;
+    }
+    .insignia.error, .insignia.fallo { background: var(--error-fondo); color: var(--error); }
+    .insignia.advertencia { background: var(--alerta-fondo); color: var(--alerta); }
+    .insignia.ok { background: var(--ok-fondo); color: var(--ok); }
+
+    .carga-estado { display: grid; gap: .4rem; margin-top: .5rem; font-size: .82rem; }
+    .carga-estado div { display: flex; flex-wrap: wrap; gap: .35rem .5rem; align-items: center; }
+    .carga-estado code { font-size: .8rem; }
+
+    .tabla-envoltura { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--borde); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    caption { text-align: left; padding: .6rem .7rem; font-size: .8rem; color: var(--texto-suave); }
+    th, td { text-align: right; padding: .5rem .6rem; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--texto-suave); font-weight: 600; font-size: .76rem; background: #fbfcfe; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.texto, th.texto { text-align: left; white-space: normal; min-width: 210px; }
+    td.texto { overflow-wrap: anywhere; }
+    tr.inactiva td { color: var(--texto-suave); }
+    .subnota { display: block; font-size: .72rem; color: var(--texto-suave); font-weight: 400; }
+
+    dl.glosario { margin: 0; display: grid; gap: .65rem; }
+    dl.glosario div { border-bottom: 1px solid var(--borde); padding-bottom: .6rem; }
+    dl.glosario div:last-child { border-bottom: 0; padding-bottom: 0; }
+    dl.glosario dt { font-weight: 700; font-size: .9rem; }
+    dl.glosario dd { margin: .15rem 0 0; font-size: .88rem; color: var(--texto); max-width: 68ch; }
+
+    footer.pie { padding: 0 0 2rem; color: var(--texto-suave); font-size: .78rem; text-align: center; }
+    footer.pie a { font-weight: 600; }
+    footer.pie p { margin: .3rem 0; }
+
+    @media (min-width: 560px) {
+      .rejilla-datos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 640px) {
+      section.bloque { padding: 1.2rem; }
+    }
+    @media (min-width: 1024px) {
+      .rejilla-datos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="encabezado">
+  <div class="contenedor">
+    <div>
+      <h1>CARRO_DATA_VE</h1>
+      <p>Método y estado técnico</p>
+    </div>
+    <a class="volver" href="/">← Volver al reporte</a>
+  </div>
+</header>
+
+<main id="contenido" class="contenedor">
+  <p class="lead">Cómo se construyen los números, qué significan las reglas y el estado del sistema que los produce.</p>
+
+  <nav class="indice" aria-label="Contenido de la página">
+    <h2>En esta página</h2>
+    <ol>
+      <li><a href="#m-estado">Estado del pipeline</a></li>
+      <li><a href="#m-salud">Salud del reporte de hoy</a></li>
+      <li><a href="#m-reglas">Diccionario de reglas R01–R14</a></li>
+      <li><a href="#m-contrato">Contrato de datos v1</a></li>
+      <li><a href="#m-metodo">Fuente y metodología</a></li>
+      <li><a href="#m-fecha">Fecha y versión de los datos</a></li>
+      <li><a href="#m-glosario">Glosario</a></li>
+    </ol>
+  </nav>
+
+  <div id="estado-carga" class="estado-caja carga" role="status" aria-live="polite">
+    <p>Cargando método y estado técnico…</p>
+  </div>
+
+  <div id="estado-error" class="estado-caja error oculto" role="alert">
+    <p id="texto-error"></p>
+    <button type="button" id="btn-reintentar">Reintentar</button>
+  </div>
+
+  <div id="aviso-global" class="estado-caja alerta oculto" role="status">
+    <p id="texto-global"></p>
+  </div>
+
+  <div id="contenido-datos" class="oculto">
+    <div id="aviso-desactualizado" class="estado-caja alerta oculto" role="status">
+      <p id="texto-desactualizado"></p>
+    </div>
+
+    <section class="bloque" id="m-estado" aria-labelledby="t-estado">
+      <h2 id="t-estado">1. Estado del pipeline</h2>
+      <div id="salud-pipeline"></div>
+      <h3 style="margin-top:1rem">Carga de archivos en este navegador</h3>
+      <div class="carga-estado" id="carga-archivos"></div>
+    </section>
+
+    <section class="bloque" id="m-salud" aria-labelledby="t-salud">
+      <h2 id="t-salud">2. Salud del reporte de hoy</h2>
+      <div id="salud-reporte"></div>
+    </section>
+
+    <section class="bloque" id="m-reglas" aria-labelledby="t-reglas">
+      <h2 id="t-reglas">3. Diccionario de reglas R01–R14</h2>
+      <div id="tabla-reglas"></div>
+      <p class="nota">Las filas atenuadas son reglas que no se activaron hoy. Códigos futuros desconocidos se muestran solo con su código y «Sin descripción en esta versión».</p>
+    </section>
+
+    <section class="bloque" id="m-contrato" aria-labelledby="t-contrato">
+      <h2 id="t-contrato">4. Contrato de datos v1 (resumen)</h2>
+      <div class="rejilla-datos">
+        <div class="dato"><span class="etiqueta">latest.json</span><span class="valor texto">Reporte del día: meta, mercado, movimiento, cambios_precio, modelos, calidad</span></div>
+        <div class="dato"><span class="etiqueta">history.json</span><span class="valor texto">Serie de días exitosos, ordenada por fecha ascendente</span></div>
+        <div class="dato"><span class="etiqueta">health.json</span><span class="valor texto">Estado de la última corrida del pipeline</span></div>
+      </div>
+      <p class="nota">El contrato completo está en <code>docs/CONTRATO-DATOS.md</code> dentro del repositorio de datos. Los campos nuevos que la web no conozca se ignoran (contrato aditivo).</p>
+    </section>
+
+    <section class="bloque prosa" id="m-metodo" aria-labelledby="t-metodo">
+      <h2 id="t-metodo">5. Fuente y metodología</h2>
+      <p>Los datos salen del catálogo público de ConduceApp y de su feed de ventas de cierre.</p>
+      <p>El proceso corre una vez al día, a las 02:30 hora de Venezuela: extrae los anuncios, los valida con las reglas de calidad y publica los archivos JSON. Los días fallidos no aparecen en la serie: es un hueco honesto, no un cero.</p>
+      <p>La mediana de precio pedido se calcula solo con vehículos cuyo precio está entre $1.000 y $500.000.</p>
+      <p>El <strong>precio de cierre</strong> es el precio declarado al cerrar la venta en ConduceApp (sin auditoría externa). Las <strong>ventas cerradas en Conduce</strong> son las ventas cerradas presentes en el feed de cierre de ese día; no son todas las ventas del país.</p>
+    </section>
+
+    <section class="bloque" id="m-fecha" aria-labelledby="t-fecha">
+      <h2 id="t-fecha">6. Fecha y versión de los datos</h2>
+      <div id="fecha-version" class="rejilla-datos"></div>
+    </section>
+
+    <section class="bloque" id="m-glosario" aria-labelledby="t-glosario">
+      <h2 id="t-glosario">7. Glosario</h2>
+      <dl class="glosario">
+        <div id="termino-mediana">
+          <dt>Mediana</dt>
+          <dd>El valor del medio: la mitad de los vehículos pide más y la otra mitad pide menos. No es el promedio; los precios extremos no la mueven.</dd>
+        </div>
+        <div id="termino-precio">
+          <dt>Precio pedido y precio de cierre</dt>
+          <dd><em>Precio pedido</em> es lo que publica el vendedor. <em>Precio de cierre</em> es el precio declarado al cerrar la venta en ConduceApp (sin auditoría externa).</dd>
+        </div>
+        <div id="termino-ficha">
+          <dt>Ficha</dt>
+          <dd>Un anuncio individual de un vehículo en ConduceApp. Cada ficha tiene un identificador único y datos como precio, año, marca, modelo y ciudad.</dd>
+        </div>
+        <div id="termino-modelo">
+          <dt>Modelo seleccionado</dt>
+          <dd>Marca y modelo que el sistema sigue por separado, con su propia tarjeta de conteos y mediana. La lista de modelos seleccionados puede cambiar con el tiempo.</dd>
+        </div>
+        <div id="termino-retirados">
+          <dt>Retirados</dt>
+          <dd>Vehículos que ya no aparecen en la página web y la aplicación de Conduce. Pueden haberse vendido o retirado sin venta.</dd>
+        </div>
+        <div id="termino-ventas">
+          <dt>Ventas cerradas en Conduce</dt>
+          <dd>Ventas cerradas presentes en el feed de cierre de ese día en ConduceApp. No son todas las ventas del país: solo las que pasan por la plataforma.</dd>
+        </div>
+        <div id="termino-reglas">
+          <dt>Regla de calidad, error y advertencia</dt>
+          <dd><em>Regla</em>: chequeo automático (R01–R14). <em>Error</em>: dato que invalida la ficha para las estadísticas. <em>Advertencia</em>: dato raro pero usable.</dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+</main>
+
+<footer class="pie contenedor">
+  <p>Fuente de los datos: <a href="https://conduceapp.com" target="_blank" rel="noopener noreferrer">ConduceApp</a>. Contrato de datos v1 de CARRO_DATA_VE.</p>
+  <p><a href="/">← Volver al reporte</a></p>
+</footer>
+
+<script>
+  "use strict";
+
+  var BASE_PRODUCCION = "https://datosve.maryendigital.com/publico/";
+  var HORAS_AVISO = 48;
+  var MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  var DESCRIPCIONES_CALIDAD = {
+    R01: "Identidad ausente",
+    R02: "Identidad duplicada",
+    R03: "Año con error en título",
+    R04: "Precio a consultar o no publicado",
+    R05: "Marca o modelo ausente",
+    R06: "Ciudad ausente",
+    R07: "Imagen ausente o mal formada",
+    R08: "Versión ausente en título",
+    R09: "Título inexacto",
+    R10: "Precio fuera de rango observado",
+    R11: "Año en URL distinto al año del anuncio",
+    R12: "Coincidencias de vehículos en año, modelo, precio y ciudad",
+    R13: "Tipo de vehículo desconocido",
+    R14: "Anuncio sin país definido"
+  };
+  var EXTRAS_CALIDAD = {
+    R01: "falta el identificador único del anuncio (id, slug o url).",
+    R02: "dos o más registros del mismo día comparten identificador o slug.",
+    R03: "el año no es numérico o está fuera del rango permitido.",
+    R04: "el precio falta, no es numérico o es menor o igual a cero.",
+    R05: "falta la marca o el modelo.",
+    R06: "falta la ciudad.",
+    R07: "falta la imagen o está mal formada.",
+    R08: "falta la versión en el título (dato raro pero usable).",
+    R09: "la versión del título está sucia o mal escrita.",
+    R10: "el precio está fuera del rango observado (dato raro pero usable).",
+    R11: "el año que aparece en la URL no coincide con el año del anuncio.",
+    R12: "hay varios vehículos parecidos en año, modelo, precio y ciudad.",
+    R13: "el tipo de vehículo no está entre los conocidos.",
+    R14: "el anuncio no tiene país definido o no es Venezuela."
+  };
+  var CODIGOS_R = ["R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09", "R10", "R11", "R12", "R13", "R14"];
+
+  function esLocal() {
+    return typeof location !== "undefined" &&
+      (location.hostname === "localhost" || location.hostname === "127.0.0.1");
+  }
+
+  function basePublico() {
+    return esLocal() ? "/publico/" : BASE_PRODUCCION;
+  }
+
+  function esNumero(valor) {
+    return typeof valor === "number" && Number.isFinite(valor);
+  }
+
+  function formatearNumero(valor, decimales) {
+    if (!esNumero(valor)) return "—";
+    try {
+      return new Intl.NumberFormat("es-VE", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: decimales
+      }).format(valor);
+    } catch (error) {
+      return String(valor);
+    }
+  }
+
+  function formatearEntero(valor) {
+    return formatearNumero(valor, 0);
+  }
+
+  function partesFecha(fecha) {
+    if (typeof fecha !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);
+    var anio = parseInt(m[1], 10), mes = parseInt(m[2], 10), dia = parseInt(m[3], 10);
+    if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return null;
+    return { anio: anio, mes: mes, dia: dia };
+  }
+
+  function formatearFechaCorta(fecha) {
+    var p = partesFecha(fecha);
+    if (!p) return "—";
+    return p.dia + " " + MESES_CORTOS[p.mes - 1] + " " + p.anio;
+  }
+
+  function formatearFechaHoraUtc(iso) {
+    if (typeof iso !== "string" || !iso) return "—";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "—";
+    var dia = d.getUTCDate();
+    var mes = MESES_CORTOS[d.getUTCMonth()];
+    var anio = d.getUTCFullYear();
+    var hh = String(d.getUTCHours()).padStart(2, "0");
+    var mm = String(d.getUTCMinutes()).padStart(2, "0");
+    return dia + " " + mes + " " + anio + ", " + hh + ":" + mm + " UTC";
+  }
+
+  function parseFechaVet(fecha) {
+    if (typeof fecha !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return null;
+    var instante = new Date(fecha + "T00:00:00-04:00");
+    if (isNaN(instante.getTime())) return null;
+    return instante;
+  }
+
+  function esDesactualizado(fechaReporte, ahora) {
+    var instante = parseFechaVet(fechaReporte);
+    if (!instante) return false;
+    var momento = ahora instanceof Date ? ahora : new Date();
+    return (momento.getTime() - instante.getTime()) > HORAS_AVISO * 60 * 60 * 1000;
+  }
+
+  function fechaAnterior(fecha) {
+    var p = partesFecha(fecha);
+    if (!p) return null;
+    var d = new Date(Date.UTC(p.anio, p.mes - 1, p.dia));
+    d.setUTCDate(d.getUTCDate() - 1);
+    return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+  }
+
+  function el(tag, clase, texto) {
+    var nodo = document.createElement(tag);
+    if (clase) nodo.className = clase;
+    if (texto !== undefined && texto !== null) nodo.textContent = String(texto);
+    return nodo;
+  }
+
+  function limpiar(nodo) {
+    while (nodo.firstChild) nodo.removeChild(nodo.firstChild);
+  }
+
+  function mostrar(nodo, visible) {
+    if (!nodo) return;
+    if (visible) nodo.classList.remove("oculto");
+    else nodo.classList.add("oculto");
+  }
+
+  function crearDato(etiqueta, valor, comoTexto) {
+    var caja = el("div", "dato");
+    caja.appendChild(el("span", "etiqueta", etiqueta));
+    caja.appendChild(el("span", "valor" + (comoTexto ? " texto" : ""), valor));
+    return caja;
+  }
+
+  function crearDatoFechaUtc(etiqueta, iso) {
+    var caja = el("div", "dato");
+    caja.appendChild(el("span", "etiqueta", etiqueta));
+    if (typeof iso === "string" && iso && !isNaN(new Date(iso).getTime())) {
+      var time = el("time", "valor num", formatearFechaHoraUtc(iso));
+      time.setAttribute("datetime", iso);
+      caja.appendChild(time);
+    } else {
+      caja.appendChild(el("span", "valor", "—"));
+    }
+    return caja;
+  }
+
+  function crearDatoFecha(etiqueta, fecha) {
+    var caja = el("div", "dato");
+    caja.appendChild(el("span", "etiqueta", etiqueta));
+    if (partesFecha(fecha)) {
+      var time = el("time", "valor num", formatearFechaCorta(fecha));
+      time.setAttribute("datetime", fecha);
+      caja.appendChild(time);
+    } else {
+      caja.appendChild(el("span", "valor", "—"));
+    }
+    return caja;
+  }
+
+  /* ---------- Sección 1: estado del pipeline ---------- */
+
+  function renderEstadoPipeline(health, healthOk, estadosCarga) {
+    var cont = document.getElementById("salud-pipeline");
+    limpiar(cont);
+    if (!healthOk || !health || typeof health !== "object") {
+      cont.appendChild(el("p", "nota", "No se pudo cargar el estado del pipeline. No se puede confirmar si la última corrida fue exitosa."));
+    } else {
+      var estado = String(health.estado || "desconocido").toLowerCase();
+      var linea = el("div", "estado-linea");
+      linea.appendChild(el("span", "etiqueta", "Estado:"));
+      linea.appendChild(el("span", "insignia " + (estado === "ok" ? "ok" : "fallo"), estado === "ok" ? "ok" : (estado === "fallo" ? "fallo" : estado)));
+      cont.appendChild(linea);
+
+      var rejilla = el("div", "rejilla-datos");
+      rejilla.appendChild(crearDatoFecha("Último reporte", health.fecha_ultimo_reporte));
+      rejilla.appendChild(crearDatoFechaUtc("Último éxito (UTC)", health.ultimo_exito_utc));
+      rejilla.appendChild(crearDatoFechaUtc("Último intento (UTC)", health.ultimo_intento_utc));
+      rejilla.appendChild(crearDato("Versión del pipeline", health.version_pipeline || "—"));
+      cont.appendChild(rejilla);
+
+      if (health.mensaje_error !== null && health.mensaje_error !== undefined && String(health.mensaje_error) !== "") {
+        var cajaErr = el("div", "estado-caja error");
+        cajaErr.setAttribute("role", "alert");
+        cajaErr.style.marginTop = "0.85rem";
+        cajaErr.appendChild(el("p", null, "Mensaje de error: " + String(health.mensaje_error)));
+        cont.appendChild(cajaErr);
+      } else {
+        cont.appendChild(el("p", "nota", "Mensaje de error: ninguno."));
+      }
+
+      if (estado === "fallo") {
+        var aviso = el("div", "estado-caja error");
+        aviso.setAttribute("role", "alert");
+        aviso.style.marginTop = "0.85rem";
+        aviso.appendChild(el("p", null, "El último reporte exitoso puede ser anterior a hoy."));
+        var enlace = el("a", null, "Ver el reporte disponible →");
+        enlace.href = "/";
+        aviso.appendChild(enlace);
+        cont.appendChild(aviso);
+      }
+    }
+
+    var carga = document.getElementById("carga-archivos");
+    limpiar(carga);
+    ["latest", "history", "health"].forEach(function (nombre) {
+      var fila = el("div");
+      var ok = estadosCarga[nombre] === true;
+      fila.appendChild(el("span", "insignia " + (ok ? "ok" : "fallo"), ok ? "cargado" : "fallo"));
+      fila.appendChild(el("code", null, nombre + ".json"));
+      fila.appendChild(el("span", null, ok ? "Cargado correctamente" : "No se pudo cargar (conexión, CORS o archivo no disponible)"));
+      carga.appendChild(fila);
+    });
+  }
+
+  /* ---------- Sección 2: salud del reporte ---------- */
+
+  function renderSaludReporte(latest) {
+    var cont = document.getElementById("salud-reporte");
+    limpiar(cont);
+    var meta = latest.meta || {};
+    var mercado = latest.mercado || {};
+    var rejilla = el("div", "rejilla-datos");
+    rejilla.appendChild(crearDatoFecha("Fecha del reporte", meta.fecha_reporte));
+    rejilla.appendChild(crearDatoFechaUtc("Generado (UTC)", meta.generado_utc));
+
+    var comparado;
+    if (!meta.fecha_comparacion) {
+      comparado = "Primer reporte: no hay día anterior";
+    } else {
+      comparado = formatearFechaCorta(meta.fecha_comparacion);
+      if (fechaAnterior(meta.fecha_reporte) && meta.fecha_comparacion !== fechaAnterior(meta.fecha_reporte)) {
+        comparado += " (último día con datos)";
+      }
+    }
+    rejilla.appendChild(crearDato("Comparado contra", comparado, comparado.length > 22));
+    rejilla.appendChild(crearDato("Versión de reglas", meta.version_reglas || "—"));
+    rejilla.appendChild(crearDato("Versión del pipeline", meta.version_pipeline || "—"));
+    var contrato = meta.contrato_version !== undefined && meta.contrato_version !== null
+      ? meta.contrato_version : (latest.meta && latest.meta.contrato_version !== undefined ? latest.meta.contrato_version : "—");
+    rejilla.appendChild(crearDato("Versión del contrato", String(contrato)));
+
+    var rango = "—";
+    if (meta.rango_mediana && typeof meta.rango_mediana === "object") {
+      var min = meta.rango_mediana.min_usd;
+      var max = meta.rango_mediana.max_usd;
+      if (esNumero(min) && esNumero(max)) {
+        rango = "$" + formatearEntero(min) + " – $" + formatearEntero(max);
+      }
+    }
+    rejilla.appendChild(crearDato("Rango de la mediana", rango));
+    rejilla.appendChild(crearDato("Base de la mediana", formatearEntero(mercado.base_mediana)));
+    cont.appendChild(rejilla);
+
+    if (latest.movimiento === null || latest.movimiento === undefined) {
+      cont.appendChild(el("p", "nota", "Primer reporte: no hay día anterior para comparar."));
+    }
+  }
+
+  function renderAvisoDesactualizado(latest, ahora) {
+    var caja = document.getElementById("aviso-desactualizado");
+    var texto = document.getElementById("texto-desactualizado");
+    var meta = (latest && latest.meta) || {};
+    var fecha = meta.fecha_reporte;
+    if (parseFechaVet(fecha) === null) {
+      texto.textContent = "La fecha del reporte no es válida; no se puede comprobar su antigüedad.";
+      mostrar(caja, true);
+      console.warn("[CARRO_DATA_VE] fecha_reporte inválida:", fecha);
+      return;
+    }
+    if (esDesactualizado(fecha, ahora)) {
+      texto.textContent = "Datos desactualizados: el reporte es del " + formatearFechaCorta(fecha) + " y tiene más de " + HORAS_AVISO + " horas.";
+      mostrar(caja, true);
+    } else {
+      mostrar(caja, false);
+    }
+  }
+
+  /* ---------- Sección 3: reglas ---------- */
+
+  function renderTablaReglas(calidad, latest) {
+    var cont = document.getElementById("tabla-reglas");
+    limpiar(cont);
+    var mapa = {};
+    if (Array.isArray(calidad)) {
+      calidad.forEach(function (r) {
+        if (r && r.codigo) mapa[String(r.codigo)] = r;
+      });
+    }
+    var desconocidos = Object.keys(mapa).filter(function (c) { return CODIGOS_R.indexOf(c) === -1; }).sort();
+
+    var envoltura = el("div", "tabla-envoltura");
+    var tabla = el("table");
+    var meta = (latest && latest.meta) || {};
+    var caption = el("caption", null, "Reglas de calidad R01 a R14 y vehículos afectados en el reporte del " + formatearFechaCorta(meta.fecha_reporte));
+    tabla.appendChild(caption);
+
+    var thead = el("thead");
+    var trHead = el("tr");
+    ["Código", "Qué detecta", "Nivel hoy", "Afectados hoy"].forEach(function (titulo, i) {
+      var th = el("th", null, titulo);
+      th.scope = "col";
+      if (i === 1) th.className = "texto";
+      trHead.appendChild(th);
+    });
+    thead.appendChild(trHead);
+    tabla.appendChild(thead);
+
+    var tbody = el("tbody");
+    function agregarFila(codigo, esConocido) {
+      var r = mapa[codigo];
+      var activa = Boolean(r);
+      var fila = el("tr", activa ? null : "inactiva");
+      fila.appendChild(el("td", null, codigo));
+      var texto = esConocido
+        ? (DESCRIPCIONES_CALIDAD[codigo] + ": " + EXTRAS_CALIDAD[codigo])
+        : "Sin descripción en esta versión";
+      fila.appendChild(el("td", "texto", texto));
+      var tdNivel = el("td");
+      if (activa && r.nivel) {
+        var nivel = String(r.nivel).toLowerCase();
+        tdNivel.appendChild(el("span", "insignia " + (nivel === "error" ? "error" : "advertencia"), nivel));
+      } else {
+        tdNivel.appendChild(document.createTextNode("—"));
+        tdNivel.appendChild(el("span", "subnota", "No activada hoy"));
+      }
+      fila.appendChild(tdNivel);
+      fila.appendChild(el("td", "num", activa ? formatearEntero(r.vehiculos_afectados) : "0"));
+      tbody.appendChild(fila);
+    }
+    CODIGOS_R.forEach(function (codigo) { agregarFila(codigo, true); });
+    desconocidos.forEach(function (codigo) { agregarFila(codigo, false); });
+    tabla.appendChild(tbody);
+    envoltura.appendChild(tabla);
+    cont.appendChild(envoltura);
+  }
+
+  /* ---------- Sección 6: fecha y versión ---------- */
+
+  function renderFechaVersion(latest) {
+    var cont = document.getElementById("fecha-version");
+    limpiar(cont);
+    var meta = (latest && latest.meta) || {};
+    cont.appendChild(crearDato("fecha_reporte", meta.fecha_reporte || "—"));
+    cont.appendChild(crearDato("generado_utc", meta.generado_utc || "—", true));
+    cont.appendChild(crearDato("fecha_comparacion", meta.fecha_comparacion || "—"));
+    cont.appendChild(crearDato("version_reglas", meta.version_reglas || "—"));
+    cont.appendChild(crearDato("version_pipeline", meta.version_pipeline || "—"));
+    var contrato = meta.contrato_version !== undefined && meta.contrato_version !== null ? meta.contrato_version : "—";
+    cont.appendChild(crearDato("contrato_version", String(contrato)));
+  }
+
+  function cargarJson(url) {
+    return fetch(url, { cache: "no-store" }).then(function (respuesta) {
+      if (!respuesta.ok) throw new Error("HTTP " + respuesta.status + " al leer " + url);
+      return respuesta.json();
+    });
+  }
+
+  function mostrarError(mensaje) {
+    document.getElementById("texto-error").textContent = mensaje;
+    mostrar(document.getElementById("estado-error"), true);
+    mostrar(document.getElementById("contenido-datos"), false);
+  }
+
+  function iniciar() {
+    var boton = document.getElementById("btn-reintentar");
+    if (boton) boton.onclick = iniciar;
+    mostrar(document.getElementById("estado-carga"), true);
+    mostrar(document.getElementById("estado-error"), false);
+    mostrar(document.getElementById("contenido-datos"), false);
+    mostrar(document.getElementById("aviso-global"), false);
+
+    var base = basePublico();
+    var ahora = new Date();
+    Promise.all([
+      cargarJson(base + "latest.json").then(function (v) { return { ok: true, valor: v }; },
+        function (e) { return { ok: false, error: e }; }),
+      cargarJson(base + "history.json").then(function (v) { return { ok: true, valor: v }; },
+        function (e) { return { ok: false, error: e }; }),
+      cargarJson(base + "health.json").then(function (v) { return { ok: true, valor: v }; },
+        function (e) { return { ok: false, error: e }; })
+    ]).then(function (resultados) {
+      mostrar(document.getElementById("estado-carga"), false);
+      var latest = resultados[0];
+      var estadosCarga = { latest: latest.ok, history: resultados[1].ok, health: resultados[2].ok };
+
+      if (!latest.ok) {
+        console.warn("[CARRO_DATA_VE] error cargando latest.json:", latest.error);
+        mostrarError("No se pudieron cargar los datos del reporte. Puede ser un problema de conexión o de CORS, o que el archivo no esté disponible.");
+        return;
+      }
+      if (!resultados[1].ok) console.warn("[CARRO_DATA_VE] error cargando history.json:", resultados[1].error);
+      if (!resultados[2].ok) console.warn("[CARRO_DATA_VE] error cargando health.json:", resultados[2].error);
+
+      mostrar(document.getElementById("aviso-global"), false);
+      renderAvisoDesactualizado(latest.valor, ahora);
+      renderEstadoPipeline(resultados[2].ok ? resultados[2].valor : null, resultados[2].ok, estadosCarga);
+      renderSaludReporte(latest.valor);
+      renderTablaReglas(latest.valor.calidad, latest.valor);
+      renderFechaVersion(latest.valor);
+      mostrar(document.getElementById("contenido-datos"), true);
+    }).catch(function (error) {
+      mostrar(document.getElementById("estado-carga"), false);
+      console.warn("[CARRO_DATA_VE] error inesperado:", error);
+      mostrarError("No se pudieron cargar los datos del reporte por un error inesperado. Intenta de nuevo en unos minutos.");
+    });
+  }
+
+  globalThis.__carroWebPruebas = {
+    esLocal: esLocal,
+    basePublico: basePublico,
+    esDesactualizado: esDesactualizado,
+    formatearFechaCorta: formatearFechaCorta,
+    formatearFechaHoraUtc: formatearFechaHoraUtc,
+    DESCRIPCIONES_CALIDAD: DESCRIPCIONES_CALIDAD,
+    EXTRAS_CALIDAD: EXTRAS_CALIDAD,
+    CODIGOS_R: CODIGOS_R
+  };
+
+  if (typeof document !== "undefined" && document.getElementById) {
+    document.addEventListener("DOMContentLoaded", iniciar);
+  }
+</script>
+</body>
+</html>
